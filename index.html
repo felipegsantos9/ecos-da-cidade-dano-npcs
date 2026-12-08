@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ecos da Cidade — Gerenciador de Combate</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>₊ ⊹ 𓋜 Ecos da Cidade</h1><p>GERENCIADOR DE COMBATE · NPCs · ROLADOR DE D10 · CALCULADORA</p></header>
+<main>
+<aside class="panel">
+<h2>₊ ⊹ NPCs do combate</h2>
+<div class="npc-list" id="npcList"></div>
+<hr>
+<button class="primary" id="addNpc">＋ Adicionar NPC</button>
+<div class="stack" style="margin-top:9px">
+<h3>Salvar e carregar</h3>
+<p class="muted">Gere um código para copiar e guardar. Em outro computador, cole o código e carregue para recuperar o combate.</p>
+<textarea id="saveCode" class="code-area" placeholder="O código do combate aparecerá aqui..."></textarea>
+<div class="row">
+<button class="primary" id="generateCode">Gerar código</button>
+<button id="loadCode">Carregar código</button>
+</div>
+<button id="clearCode">Limpar código</button>
+<p class="muted" id="codeStatus">Nenhum código gerado.</p>
+</div>
+<p class="muted">O combate também é salvo automaticamente neste navegador.</p>
+</aside>
+<section class="stack">
+<div class="panel" id="emptyState"><h2>Nenhum NPC selecionado</h2><p class="muted">Adicione um NPC ou selecione alguém na lista para abrir sua ficha individual.</p></div>
+<div class="panel hidden" id="npcPanel">
+<div class="row"><div><h2>₊ ⊹ Ficha individual do NPC</h2></div><button class="danger fit" id="deleteNpc">Excluir NPC</button></div>
+<div class="grid2">
+<div><label>Nome</label><input id="npcName" placeholder="Nome do NPC"></div>
+<div><label>Identificação / função</label><input id="npcRole" placeholder="Ex.: Guarda, Fixer..."></div>
+<div><label>PV máximo</label><input id="maxHp" type="number" min="0" value="10"></div>
+<div><label>PV atual</label><input id="hp" type="number" min="0" value="10"></div>
+<div><label>PS máximo</label><input id="maxSan" type="number" min="0" value="10"></div>
+<div><label>PS atual</label><input id="san" type="number" min="0" value="10"></div>
+</div>
+<div class="grid2" style="margin-top:10px">
+<div class="stat"><span>Vida</span><b id="hpRead">10 / 10</b><div class="meter"><span id="hpMeter" style="width:100%"></span></div></div>
+<div class="stat"><span>Sanidade</span><b id="sanRead">10 / 10</b><div class="meter"><span id="sanMeter" style="width:100%"></span></div></div>
+</div>
+<label>Descrição / anotações</label><textarea id="npcNotes" placeholder="Características, comportamento, observações..."></textarea>
+<hr>
+<h3>Resistências — editáveis por NPC</h3>
+<div class="grid2" id="resistances"></div>
+<h3>Descrição da armadura / regras de defesa</h3>
+<textarea id="armorDesc" placeholder="Ex.: Vigor + Arma Branca = Defender&#10;Reflexo + Atletismo = Evasão"></textarea>
+<div class="grid2">
+<div><label>Traço usado para Defender</label><select id="defTrait"></select></div>
+<div><label>Perícia usada para Defender</label><select id="defSkill"></select></div>
+<div><label>Traço usado para Evasão</label><select id="evaTrait"></select></div>
+<div><label>Perícia usada para Evasão</label><select id="evaSkill"></select></div>
+</div>
+<hr>
+<h2>₊ ⊹ Rolador de D10</h2>
+<div class="grid2">
+<div><label>Traço</label><select id="rollTrait"></select></div>
+<div><label>Traço ou perícia</label><select id="rollSkill"></select></div>
+<div><label>Nível do traço</label><input id="rollTraitLevel" type="number" min="0" max="4" value="1"></div>
+<div><label>Nível da perícia / segundo traço</label><input id="rollSkillLevel" type="number" min="0" max="4" value="0"></div>
+<div><label>Ajudantes (+1 dado cada)</label><input id="helpers" type="number" value="0"></div>
+<div><label>Outros dados (+ / -)</label><input id="otherDice" type="number" value="0"></div>
+</div>
+<div class="stack">
+<label><input id="talent" type="checkbox" style="width:auto"> Talento (+1 dado)</label>
+<label><input id="wounded" type="checkbox" style="width:auto"> Ferido / sob tensão (-2 dados)</label>
+<label><input id="pressure" type="checkbox" style="width:auto"> Pressão (+2 Dados de Pecado; custa 1 Ponto de Pecado)</label>
+</div>
+<div class="row" style="margin-top:10px"><button class="primary" id="rollBtn">Rolar D10</button><button id="clearRoll">Limpar resultado</button></div>
+<div class="result" id="rollResult" style="margin-top:10px"><span class="muted">Configure os dados e role.</span></div>
+<hr>
+<h2>₊ ⊹ Ataque contra defesa</h2>
+<div class="grid2">
+<div><label>Sucessos do atacante</label><input id="attackSuccess" type="number" min="0" value="0"></div>
+<div><label>Sucessos do defensor</label><input id="defenseSuccess" type="number" min="0" value="0"></div>
+</div>
+<div class="row" style="margin-top:10px"><button id="useRollAttack">Usar última rolagem como ataque</button><button id="useRollDefense">Usar última rolagem como defesa</button></div>
+<button class="primary" id="compareBtn" style="margin-top:9px;width:100%">Comparar sucessos</button>
+<div class="result" id="compareResult" style="margin-top:9px"><span class="muted">Empate favorece o atacante.</span></div>
+<hr>
+<h2>₊ ⊹ Aplicar dano ao NPC</h2>
+<div class="grid2">
+<div><label>Valor de dano</label><input id="damageValue" type="number" min="0" value="0"></div>
+<div><label>Destino do dano</label><select id="damageTarget"><option value="hp">Vida (PV)</option><option value="san">Sanidade (PS)</option></select></div>
+<div><label>Tipo de dano</label><select id="damageType"><option>Dano Vermelho</option><option>Dano Branco</option><option>Dano Negro</option><option>Dano Pálido</option></select></div>
+<div><label>Forma do dano</label><select id="damageForm"><option>Cortante</option><option>Perfurante</option><option>Contundente</option></select></div>
+</div>
+<div class="notice" style="margin-top:10px">O valor informado é aplicado diretamente. A aplicação automática dos efeitos de Fraco, Resistente, Aguenta, Imune, armadura e regras especiais depende das fórmulas completas do sistema, que ainda não foram fornecidas. As resistências ficam registradas e editáveis.</div>
+<div class="row" style="margin-top:10px"><button class="primary" id="applyDamage">Aplicar dano</button><button id="undoDamage">Desfazer último</button></div>
+<div class="result" id="damageLog" style="margin-top:9px"><span class="muted">Nenhum dano aplicado nesta ficha.</span></div>
+</div>
+<div class="panel">
+<h2>₊ ⊹ Histórico do combate</h2>
+<div id="history" class="muted">Nenhuma ação registrada.</div>
+</div>
+</section>
+</main>
+<script src="app.js" defer></script>
+</body></html>
